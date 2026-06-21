@@ -5,7 +5,7 @@ metadata:
   labels:
     app: studymate-frontend
 spec:
-  replicas: 5
+  replicas: 2
   selector:
     matchLabels:
       app: studymate-frontend
