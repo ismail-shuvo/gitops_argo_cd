@@ -1,0 +1,241 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studymate-backend
+  annotations:
+    timestamp: "fixed-all-required-env"
+
+spec:
+  replicas: 1
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+
+  selector:
+    matchLabels:
+      app: studymate-backend
+
+  template:
+    metadata:
+      labels:
+        app: studymate-backend
+
+    spec:
+      terminationGracePeriodSeconds: 30
+
+      containers:
+        - name: studymate-backend
+          image: studymate-backend:1.5
+
+          ports:
+            - containerPort: 37892
+
+          env:
+            # -----------------------------
+            # BASIC
+            # -----------------------------
+            - name: SERVER_PORT
+              value: "37892"
+
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Duser.timezone=Asia/Dhaka"
+
+            # -----------------------------
+            # SPRING PROFILE (NEW)
+            # -----------------------------
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+
+            # -----------------------------
+            # LOGGING (NEW)
+            # -----------------------------
+            - name: LOGGING_LEVEL_ORG_HIBERNATE_STAT
+              value: "DEBUG"
+
+            - name: LOGGING_LEVEL_ORG_HIBERNATE_TYPE
+              value: "INFO"
+
+            # -----------------------------
+            # HIBERNATE STATS (NEW)
+            # -----------------------------
+            - name: SPRING_JPA_PROPERTIES_HIBERNATE_GENERATE_STATISTICS
+              value: "true"
+
+            # -----------------------------
+            # DATABASE
+            # -----------------------------
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://postgres:5432/study_mate_local?sslmode=disable"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "studymate_user"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "StrongPassword123"
+            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+              value: "org.postgresql.Driver"
+
+            - name: python.api.url
+              value: "http://172.16.2.172:5000/upload"
+
+            - name: CORS_ALLOWED_ORIGINS
+              value: "https://praxix.academy,https://beta.praxix.academy,https://pmd.praxix.academy,http://localhost:30000,http://10.11.15.130:30000,http://172.19.0.3:30000"
+
+            # -----------------------------
+            # JPA / HIBERNATE
+            # -----------------------------
+            - name: SPRING_JPA_DATABASE_PLATFORM
+              value: "org.hibernate.dialect.PostgreSQLDialect"
+
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "none"
+
+            # -----------------------------
+            # COOKIE
+            # -----------------------------
+            - name: COOKIE_DOMAIN
+              value: ""
+            - name: COOKIE_SECURE
+              value: "false"
+            - name: COOKIE_SAMESITE
+              value: "Lax"
+
+            # -----------------------------
+            # FLYWAY
+            # -----------------------------
+            - name: SPRING_FLYWAY_ENABLED
+              value: "true"
+            - name: SPRING_FLYWAY_BASELINE_ON_MIGRATE
+              value: "true"
+
+            # -----------------------------
+            # REDIS
+            # -----------------------------
+            - name: SPRING_DATA_REDIS_HOST
+              value: "167.71.232.1"
+            - name: SPRING_DATA_REDIS_PORT
+              value: "30379"
+            - name: SPRING_DATA_REDIS_PASSWORD
+              value: "redis_panjereeai_321"
+
+            # -----------------------------
+            # FILE UPLOAD
+            # -----------------------------
+            - name: FILE_UPLOAD_MAX_SIZE
+              value: "10485760"
+            - name: FILE_UPLOAD_ALLOWED_TYPES
+              value: "image/jpeg,image/png,image/gif,image/webp"
+            - name: FILE_UPLOAD_CDN_BASE_URL
+              value: "https://objectstorage.praxix.academy/studymate"
+
+            # -----------------------------
+            # APP CONFIG
+            # -----------------------------
+            - name: APP_UPLOAD_URL
+              value: "https://praxix.academy/api/upload"
+
+            - name: APP_TABLES_AUTHORS
+              value: "library_authors"
+            - name: APP_TABLES_CATEGORIES
+              value: "library_categories"
+            - name: APP_TABLES_SUBJECTS
+              value: "subjects"
+
+            # -----------------------------
+            # JWT
+            # -----------------------------
+            - name: JWT_SECRET
+              value: "myVerySecretKeyThatIsAtLeast256BitsLongForHS256Algorithm12345"
+
+            # -----------------------------
+            # MINIO
+            # -----------------------------
+            - name: MINIO_ENDPOINT
+              value: "https://objectstorage.praxix.academy"
+            - name: MINIO_ACCESS_KEY
+              value: "panjereeai"
+            - name: MINIO_SECRET_KEY
+              value: "S9v#Qp7!mL2@xR8$Tz4^bK6&Yw1*Jc5%Nd3!Gh9@Uv7#Px2$Qr8^Ls6&Zt4"
+            - name: MINIO_BUCKET_NAME
+              value: "studymate"
+
+            # -----------------------------
+            # AI API
+            # -----------------------------
+            - name: AI_API_URL
+              value: "https://aiapi.praxix.academy/api/v1"
+            - name: AI_API_KEY
+              value: "123456789"
+
+            # -----------------------------
+            # SMS
+            # -----------------------------
+            - name: REVE_SMS_API_KEY
+              value: "4c4aaf5f0d871cc1"
+            - name: REVE_SMS_SECRET_KEY
+              value: "e421dade"
+            - name: REVE_SMS_SENDER_ID
+              value: "09612118822"
+            - name: REVE_SMS_NUMBER
+              value: "01600000000"
+            - name: REVE_SMS_URL
+              value: "http://103.177.125.106:7788"
+
+            # -----------------------------
+            # TIMEZONE
+            # -----------------------------
+            - name: USER_TIMEZONE
+              value: "Asia/Dhaka"
+
+          # -----------------------------
+          # HEALTH CHECKS
+          # -----------------------------
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 37892
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 37892
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 37892
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # -----------------------------
+          # VOLUME FOR LOGS (NEW)
+          # -----------------------------
+          volumeMounts:
+            - name: app-logs
+              mountPath: /app/logs
+
+          # -----------------------------
+          # RESOURCES
+          # -----------------------------
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+
+      # -----------------------------
+      # VOLUME DEFINITION (NEW)
+      # -----------------------------
+      volumes:
+        - name: app-logs
+          emptyDir: {}

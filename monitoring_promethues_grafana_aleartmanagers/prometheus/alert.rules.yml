@@ -1,0 +1,11 @@
+groups:
+- name: cluster-health
+  rules:
+  - alert: KubernetesClusterDown
+    expr: probe_success == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Kubernetes cluster is DOWN"
+      description: "Endpoint {{ $labels.instance }} is not reachable"

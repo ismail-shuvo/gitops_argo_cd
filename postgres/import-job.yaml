@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-import-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: import
+          image: postgres:15
+          env:
+            - name: PGPASSWORD
+              value: StrongPassword123
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Waiting for DB..."
+              sleep 10
+              psql -h postgres -U studymate_user -d study_mate_local < /data/001-init.sql
+          volumeMounts:
+            - name: sql
+              mountPath: /data
+      volumes:
+        - name: sql
+          hostPath:
+            path: /home/md.ismail/kind_kubernetes_in_docker/postgres
